@@ -25,9 +25,11 @@ class Settings(BaseSettings):
     hh_access_token: str
     hh_refresh_token: str
     hh_employer_id: str
-    hh_auto_reply_text_animator: str
-    hh_auto_reply_text_montazher: str
     hh_poll_interval_seconds: int = 300
+
+    # Submission auto-reply delay (randomized, seconds)
+    submission_reply_delay_min_seconds: int = 180
+    submission_reply_delay_max_seconds: int = 300
 
     # DB
     database_url: str
@@ -40,6 +42,15 @@ class Settings(BaseSettings):
     @property
     def tg_reply_text_montazher(self) -> str:
         return _read_text("montazher.txt")
+
+    # HH auto-reply texts (loaded from files)
+    @property
+    def hh_auto_reply_text_animator(self) -> str:
+        return _read_text("hh_animator.txt")
+
+    @property
+    def hh_auto_reply_text_montazher(self) -> str:
+        return _read_text("hh_montazher.txt")
 
 
 settings = Settings()

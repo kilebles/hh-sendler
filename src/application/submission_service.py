@@ -1,3 +1,5 @@
+import asyncio
+import random
 from datetime import datetime, timezone
 
 from aiogram import Bot
@@ -29,6 +31,18 @@ def is_submission(message: Message) -> bool:
     return any(domain in text for domain in _SUBMISSION_DOMAINS)
 
 
+async def _delayed_submission_reply(bot: Bot, chat_id: int) -> None:
+    delay = random.uniform(
+        settings.submission_reply_delay_min_seconds,
+        settings.submission_reply_delay_max_seconds,
+    )
+    await asyncio.sleep(delay)
+    try:
+        await bot.send_message(chat_id=chat_id, text=_SUBMISSION_REPLY)
+    except Exception:
+        logger.exception("Failed to send delayed submission reply | chat_id={}", chat_id)
+
+
 def _final_group_id(vacancy: str) -> int:
     if vacancy == "МОНТАЖЕР":
         return settings.final_group_id_montazher
@@ -54,8 +68,8 @@ async def handle_submission(
         user_id, vacancy, old_group_id, old_topic_id,
     )
 
-    # 1. Автоответ кандидату
-    await bot.send_message(chat_id=trigger_chat_id, text=_SUBMISSION_REPLY)
+    # 1. Автоответ кандидату (с задержкой 3-5 минут, в фоне)
+    asyncio.create_task(_delayed_submission_reply(bot, trigger_chat_id))
 
     # 2. Получить порядковый номер и создать топик в финальной группе
     number = await repo.next_submission_number(final_group_id)
