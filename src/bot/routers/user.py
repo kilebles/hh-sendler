@@ -117,6 +117,16 @@ async def submit_vacancies(
         await callback.message.answer(_TZ_TEXTS[vacancy])
         logger.info("TZ sent | user={} vacancy={}", user_id, vacancy)
 
+        try:
+            topic_msg = await bot.send_message(
+                chat_id=group_id,
+                message_thread_id=topic_id,
+                text=_TZ_TEXTS[vacancy],
+            )
+            await repo.save_topic_message(user_id, vacancy, topic_msg.message_id)
+        except Exception:
+            logger.exception("Failed to mirror TZ into topic | user={} vacancy={}", user_id, vacancy)
+
     await callback.answer()
 
 
