@@ -20,12 +20,14 @@ _SUBMISSION_DOMAINS = (
     "youtube.com",
     "drive.google.com",
     "disk.yandex.ru",
+    "disk.360.yandex.ru",
     "yadi.sk",
+    "cloud.mail.ru",
 )
 
 
 def is_submission(message: Message) -> bool:
-    if message.video or message.video_note or message.document:
+    if message.video or message.video_note or message.document or message.audio or message.animation:
         return True
     text = message.text or message.caption or ""
     return any(domain in text for domain in _SUBMISSION_DOMAINS)
